@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  server:
+    build: ./server
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      # In Docker, localhost refers to the container itself. 
+      # We use the service name 'server' for networking, but for SQLite file 
+      # it's local to the container volume.
+      - DATABASE_URL="file:./dev.db"
+    volumes:
+      # Persist the sqlite database
+      - ./server/prisma:/app/prisma
+
+  client:
+    build: ./client
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
